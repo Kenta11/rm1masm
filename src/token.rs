@@ -28,7 +28,7 @@ pub enum Token<'a> {
     Colon,
     #[token("=")]
     Equal,
-    #[regex(r"(;[^\r]*\r)?\n")]
+    #[regex(r"(;[^\n]*)?\n")]
     Eol,
     #[regex(r"[ \r\t\f]+", |_| logos::Skip)]
     #[error]
