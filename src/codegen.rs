@@ -627,6 +627,16 @@ impl<'a> TryFrom<&'a Instruction<'a>> for MicroInstruction<'a> {
         let mm = Mm::from(&value.memory_statement);
         let Calculation(lb, rb, al, sh, sb) = Calculation::from(&value.calculation_statement);
         let ex = Ex::from(&value.ex_statement);
+        let uses_lbus = match &value.calculation_statement {
+            Some(CalculationStatement::Alu(_, statement))
+            | Some(CalculationStatement::Set(statement)) => match statement {
+                Statement::First(..) => true,
+                Statement::AluThrough(alu_through) => {
+                    matches!(alu_through.lbus_or_rbus, LbusOrRbus::Lbus(_))
+                }
+            },
+            None => false,
+        };
 
         if let Rb::Llt(literal) = rb {
             if matches!(ts, Ts::Nts) && reference.is_none() && matches!(ex, Ex::Nex) {
@@ -660,7 +670,7 @@ impl<'a> TryFrom<&'a Instruction<'a>> for MicroInstruction<'a> {
             }
         } else if let Ex::Lir(lbus) = ex {
             if let Some(src) = lbus {
-                if value.calculation_statement.is_none() {
+                if !uses_lbus {
                     Ok(Self {
                         lb: src,
                         rb,
@@ -704,7 +714,7 @@ impl<'a> TryFrom<&'a Instruction<'a>> for MicroInstruction<'a> {
             }
         } else if let Ex::Lio(lbus) = ex {
             if let Some(src) = lbus {
-                if value.calculation_statement.is_none() {
+                if !uses_lbus {
                     Ok(Self {
                         lb: src,
                         rb,
@@ -747,7 +757,7 @@ impl<'a> TryFrom<&'a Instruction<'a>> for MicroInstruction<'a> {
                 })
             }
         } else if let Ex::Sc(Some(src)) = ex {
-            if value.calculation_statement.is_none() {
+            if matches!(rb, Rb::Nrb) {
                 match src {
                     Rb::Llt(literal) => {
                         if matches!(ts, Ts::Nts) && reference.is_none() && matches!(ex, Ex::Nex) {
