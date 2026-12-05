@@ -654,6 +654,16 @@ impl<'a> TryFrom<&'a Instruction<'a>> for MicroInstruction<'a> {
                 Err(())
             }
         } else if let Rb::Slt(literal) = rb {
+            let lb = match ex {
+                Ex::Sc(Some(_)) => return Err(()),
+                Ex::Lir(Some(src)) | Ex::Lio(Some(src)) => {
+                    if uses_lbus {
+                        return Err(());
+                    }
+                    src
+                }
+                _ => lb,
+            };
             if reference.is_none() {
                 Ok(Self {
                     lb,
