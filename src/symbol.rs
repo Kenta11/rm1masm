@@ -54,6 +54,11 @@ pub fn check_unresolved_symbols<'a>(
                         unresolved_symbols.insert(symbol);
                     }
                 }
+                TestAndSequenceStatement::If(_, _, symbol, _) => {
+                    if !symbol_table.contains_key(symbol) {
+                        unresolved_symbols.insert(symbol);
+                    }
+                }
                 _ => (),
             }
         }
