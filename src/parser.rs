@@ -3,6 +3,7 @@ use crate::token::Token;
 use chumsky::prelude::*;
 use chumsky::Stream;
 use logos::Span;
+use std::collections::HashSet;
 
 pub type MachineAddress = u16;
 pub type MachineCode = u64;
@@ -281,7 +282,10 @@ pub enum RbusSource {
 fn parser<'a>() -> impl Parser<Token<'a>, Ast<'a>, Error = Simple<Token<'a>>> {
     let string = select! { Token::String(s) => s };
 
-    let label = string.then_ignore(just(Token::Colon)).or_not();
+    let label = string
+        .map_with_span(|label, span: Span| (label, span))
+        .then_ignore(just(Token::Colon))
+        .or_not();
     let unsigned_integer = select! {
         Token::String(s) if u16::from_str_radix(s, 16).is_ok() => u16::from_str_radix(s, 16).unwrap(),
         Token::Hexadecimal(h) => h,
@@ -546,6 +550,18 @@ fn parser<'a>() -> impl Parser<Token<'a>, Ast<'a>, Error = Simple<Token<'a>>> {
         .ignore_then(instruction)
         .repeated()
         .at_least(1)
+        .try_map(|instructions, _| {
+            let mut defined = HashSet::<&str>::new();
+            for ((label, _), _) in &instructions {
+                if let Some((label, span)) = label {
+                    if !defined.insert(label) {
+                        return Err(Simple::expected_input_found(span.clone(), [], None)
+                            .with_label("duplicated label"));
+                    }
+                }
+            }
+            Ok(instructions)
+        })
         .map(|instructions| {
             instructions
                 .into_iter()
@@ -560,7 +576,7 @@ fn parser<'a>() -> impl Parser<Token<'a>, Ast<'a>, Error = Simple<Token<'a>>> {
                             ex_statement,
                         ),
                     )| Instruction {
-                        label,
+                        label: label.map(|(label, _)| label),
                         address,
                         test_and_sequence_statement,
                         memory_statement,
