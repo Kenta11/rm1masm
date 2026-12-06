@@ -217,7 +217,7 @@ pub enum Shift {
     Sra,
     Snx,
     Swp,
-    Nsb,
+    Nsh,
 }
 
 #[derive(Clone)]
@@ -421,7 +421,7 @@ fn parser<'a>() -> impl Parser<Token<'a>, Ast<'a>, Error = Simple<Token<'a>>> {
         Token::String("SRA") => Shift::Sra,
         Token::String("SNX") => Shift::Snx,
         Token::String("SWP") => Shift::Swp,
-        Token::String("NSB") => Shift::Nsb,
+        Token::String("NSH") => Shift::Nsh,
     };
     let alu_and_shift = alu
         .then(just(Token::Colon).ignore_then(shift).or_not())

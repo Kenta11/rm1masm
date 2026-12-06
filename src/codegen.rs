@@ -193,7 +193,7 @@ impl From<&Option<Shift>> for Sh {
                 Shift::Sra => Sh::Sra,
                 Shift::Snx => Sh::Snx,
                 Shift::Swp => Sh::Swp,
-                Shift::Nsb => Sh::Nsh,
+                Shift::Nsh => Sh::Nsh,
             }
         } else {
             Sh::Nsh
