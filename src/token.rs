@@ -8,7 +8,7 @@ pub enum Token<'a> {
     String(&'a str),
     #[regex("[0-9][a-fA-F0-9]*", |lex| u16::from_str_radix(lex.slice(), 16))]
     Hexadecimal(u16),
-    #[regex(r#"D"(0|[1-9][0-9]*)"#, |lex| lex.slice()[2..].parse())]
+    #[regex(r#"D"[0-9]+"#, |lex| lex.slice()[2..].parse())]
     Decimal(u16),
     #[regex(r#"B"[01]+"#, |lex| u16::from_str_radix(&lex.slice()[2..], 2))]
     Binary(u16),
