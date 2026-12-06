@@ -649,7 +649,7 @@ impl<'a> TryFrom<&'a Instruction<'a>> for MicroInstruction<'a> {
         };
 
         if let Rb::Llt(literal) = rb {
-            if matches!(ts, Ts::Nts) && reference.is_none() && matches!(ex, Ex::Nex) {
+            if matches!(sq, Sq::Rtn | Sq::Nsq) && matches!(ex, Ex::Nex) {
                 Ok(Self {
                     lb,
                     rb,
@@ -780,7 +780,7 @@ impl<'a> TryFrom<&'a Instruction<'a>> for MicroInstruction<'a> {
             if !uses_rbus {
                 match src {
                     Rb::Llt(literal) => {
-                        if matches!(ts, Ts::Nts) && reference.is_none() && matches!(ex, Ex::Nex) {
+                        if matches!(sq, Sq::Rtn | Sq::Nsq) && matches!(ex, Ex::Nex) {
                             Ok(Self {
                                 lb,
                                 rb: src,
