@@ -550,17 +550,19 @@ fn parser<'a>() -> impl Parser<Token<'a>, Ast<'a>, Error = Simple<Token<'a>>> {
         .ignore_then(instruction)
         .repeated()
         .at_least(1)
-        .try_map(|instructions, _| {
+        .validate(|instructions, _, emit| {
             let mut defined = HashSet::<&str>::new();
             for ((label, _), _) in &instructions {
                 if let Some((label, span)) = label {
                     if !defined.insert(label) {
-                        return Err(Simple::expected_input_found(span.clone(), [], None)
-                            .with_label("duplicated label"));
+                        emit(
+                            Simple::expected_input_found(span.clone(), [], None)
+                                .with_label("duplicated label"),
+                        );
                     }
                 }
             }
-            Ok(instructions)
+            instructions
         })
         .map(|instructions| {
             instructions
