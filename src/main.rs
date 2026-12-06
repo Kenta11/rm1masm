@@ -91,7 +91,8 @@ fn main() {
                 }
             }
         } else {
-            panic!("Illegal addres found.");
+            eprintln!("Illegal address found");
+            std::process::exit(1);
         }
     } else {
         for err in errs {
