@@ -7,7 +7,7 @@ function assert() {
 }
 
 COMMAND="cargo run -q --"
-BASE_URL="http://www.ced.is.utsunomiya-u.ac.jp/lecture/2022/jikkenb/micro"
+BASE_URL="http://www.ced.is.utsunomiya-u.ac.jp/lecture/2026/jikkenb/micro"
 PROGRAMS="chap4/ex1 chap4/ex2 chap4/ex3 chap4/ex4 chap4/ex5 chap4/ex6 chap4/ex7 chap4/ex8 sample/muldivM sample/sumofM"
 
 for PROGRAM in ${PROGRAMS}; do
