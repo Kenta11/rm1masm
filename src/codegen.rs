@@ -637,6 +637,16 @@ impl<'a> TryFrom<&'a Instruction<'a>> for MicroInstruction<'a> {
             },
             None => false,
         };
+        let uses_rbus = match &value.calculation_statement {
+            Some(CalculationStatement::Alu(_, statement))
+            | Some(CalculationStatement::Set(statement)) => match statement {
+                Statement::First(..) => true,
+                Statement::AluThrough(alu_through) => {
+                    matches!(alu_through.lbus_or_rbus, LbusOrRbus::Rbus(_))
+                }
+            },
+            None => false,
+        };
 
         if let Rb::Llt(literal) = rb {
             if matches!(ts, Ts::Nts) && reference.is_none() && matches!(ex, Ex::Nex) {
@@ -767,7 +777,7 @@ impl<'a> TryFrom<&'a Instruction<'a>> for MicroInstruction<'a> {
                 })
             }
         } else if let Ex::Sc(Some(src)) = ex {
-            if matches!(rb, Rb::Nrb) {
+            if !uses_rbus {
                 match src {
                     Rb::Llt(literal) => {
                         if matches!(ts, Ts::Nts) && reference.is_none() && matches!(ex, Ex::Nex) {
